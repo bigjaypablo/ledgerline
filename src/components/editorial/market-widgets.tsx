@@ -293,6 +293,18 @@ function PriceCard() {
   );
 }
 
+function MiniMeter({ value }: { value: number }) {
+  const v = Math.max(2, Math.min(100, value));
+  return (
+    <svg viewBox="0 0 100 56" className="mx-auto block w-24" aria-hidden="true">
+      <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" className="text-line" pathLength={100} />
+      <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke={colorFor(value)} strokeWidth="9" strokeLinecap="round" pathLength={100} strokeDasharray={v + " 100"} />
+    </svg>
+  );
+}
+
+const TILE = "w-[9.5rem] shrink-0 snap-start border border-line bg-card p-3";
+
 export function MarketWidgets() {
   const [data, setData] = useState<Data | null>(null);
   const [open, setOpen] = useState(false);
@@ -312,16 +324,15 @@ export function MarketWidgets() {
   const fg = data?.fearGreed ?? null;
   const btc = data?.btc ?? null;
   const pts = btc?.points ?? [];
-  let spark = "";
+  let line = "";
   if (pts.length > 1) {
     const min = Math.min(...pts);
     const max = Math.max(...pts);
     const span = max - min || 1;
-    spark = pts
+    line = pts
       .map((p, i) => ((i / (pts.length - 1)) * 100).toFixed(1) + "," + (22 - ((p - min) / span) * 20).toFixed(1))
       .join(" ");
   }
-  const chip = "border border-line bg-card px-2 py-1 text-xs";
 
   return (
     <section className="sheet border-t border-ink py-4" aria-label="Market widgets">
@@ -331,28 +342,60 @@ export function MarketWidgets() {
           {open ? "Hide chart" : "Full chart"}
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="snap-row mt-3 gap-2" role="group" aria-label="Market cards, swipe sideways">
         {btc ? (
-          <div className="flex items-center gap-3">
-            <span className="font-serif text-xl">BTC {fmtPrice(btc.price)}</span>
-            <Change v={btc.change7d} />
-            <span className="text-xs text-muted">7d</span>
-            {spark ? (
-              <svg viewBox="0 0 100 24" width="72" height="20" aria-hidden="true">
-                <polyline points={spark} fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent" />
+          <div className={TILE}>
+            <p className="text-xs font-bold tracking-widest text-muted uppercase">Bitcoin</p>
+            <p className="mt-1 font-serif text-xl leading-tight">{fmtPrice(btc.price)}</p>
+            <div className="flex items-center gap-1">
+              <Change v={btc.change7d} />
+              <span className="text-xs text-muted">7d</span>
+            </div>
+            {line ? (
+              <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="mt-2 h-8 w-full text-accent" aria-hidden="true">
+                <polygon points={line + " 100,24 0,24"} fill="currentColor" opacity="0.12" />
+                <polyline points={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
               </svg>
             ) : null}
           </div>
         ) : (
-          <span className="text-xs text-muted">Loading prices…</span>
+          <div className={TILE}>
+            <p className="text-xs text-muted">Loading prices…</p>
+          </div>
         )}
         {fg ? (
-          <span className={chip}>
-            Fear &amp; Greed <b>{fg.value}</b> {fg.label}
-          </span>
+          <div className={TILE}>
+            <p className="text-xs font-bold tracking-widest text-muted uppercase">Fear &amp; Greed</p>
+            <div className="mt-2">
+              <MiniMeter value={fg.value} />
+            </div>
+            <p className="text-center font-serif text-xl leading-none">{fg.value}</p>
+            <p className="mt-1 text-center text-xs text-muted">{fg.label}</p>
+          </div>
         ) : null}
-        {data && data.marketCap !== null ? <span className={chip}>Mkt cap <b>{usd(data.marketCap)}</b></span> : null}
-        {data && data.btcDominance !== null ? <span className={chip}>BTC dom. <b>{data.btcDominance.toFixed(1)}%</b></span> : null}
+        {data && data.marketCap !== null ? (
+          <div className={TILE}>
+            <p className="text-xs font-bold tracking-widest text-muted uppercase">Market cap</p>
+            <p className="mt-1 font-serif text-xl leading-tight">{usd(data.marketCap)}</p>
+            {data.marketCapChange !== null ? (
+              <div className="flex items-center gap-1">
+                <Change v={data.marketCapChange} />
+                <span className="text-xs text-muted">24h</span>
+              </div>
+            ) : null}
+            {data.marketVolume !== null ? <p className="mt-2 text-xs text-muted">Volume {usd(data.marketVolume)}</p> : null}
+          </div>
+        ) : null}
+        {data && data.btcDominance !== null ? (
+          <div className={TILE}>
+            <p className="text-xs font-bold tracking-widest text-muted uppercase">BTC dominance</p>
+            <p className="mt-1 font-serif text-xl leading-tight">{data.btcDominance.toFixed(1)}%</p>
+            <div className="mt-3 h-2 bg-line">
+              <div className="h-full bg-accent" style={{ width: Math.min(100, data.btcDominance) + "%" }} />
+            </div>
+            <p className="mt-2 text-xs text-muted">of total market cap</p>
+          </div>
+        ) : null}
       </div>
       {open ? (
         <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
@@ -361,27 +404,6 @@ export function MarketWidgets() {
             <Card title="Fear & Greed" tag="Daily" className="md:col-span-2">
               <div className="my-auto">
                 <Gauge value={fg.value} label={fg.label} />
-              </div>
-            </Card>
-          ) : null}
-          {data && data.marketCap !== null ? (
-            <Card title="Total market cap" tag="24H" className="md:col-span-2">
-              <div className="my-auto py-3">
-                <p className="font-serif text-3xl">{usd(data.marketCap)}</p>
-                {data.marketCapChange !== null ? <Change v={data.marketCapChange} /> : null}
-                <p className="mt-1 text-xs text-muted">All cryptocurrencies combined</p>
-                {data.marketVolume !== null ? <p className="text-xs text-muted">24h volume {usd(data.marketVolume)}</p> : null}
-              </div>
-            </Card>
-          ) : null}
-          {data && data.btcDominance !== null ? (
-            <Card title="Bitcoin dominance" className="col-span-2 md:col-span-4">
-              <div className="mt-1 flex items-baseline justify-between">
-                <span className="font-serif text-2xl">{data.btcDominance.toFixed(1)}%</span>
-                <span className="text-xs text-muted">of total crypto market cap</span>
-              </div>
-              <div className="mt-2 h-2 bg-line">
-                <div className="h-full bg-accent" style={{ width: Math.min(100, data.btcDominance) + "%" }} />
               </div>
             </Card>
           ) : null}
