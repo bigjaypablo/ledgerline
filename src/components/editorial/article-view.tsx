@@ -164,7 +164,7 @@ export function ArticleView({ data }: { data: ArticlePage }) {
                   </a>
                   <p className="text-sm text-muted">
                     {source.publisher} · {source.sourceType}
-                    {source.publishedOn ? ` · Published ${formatDate(source.publishedOn)}` : ""} · Accessed{" "}
+                     · Accessed{" "}
                     {formatDate(source.accessedOn)}
                   </p>
                   <p className="mt-1 text-sm leading-6">{source.claim}</p>

@@ -18,7 +18,6 @@ const FIELDS = [
   ["publisher", "Publisher", "Who published it, e.g. Binance Research"],
   ["url", "URL", "https://example.com/page"],
   ["sourceType", "Source type", "e.g. Primary documentation"],
-  ["publishedOn", "Published", ""],
   ["accessedOn", "Accessed", ""],
 ] as const;
 
