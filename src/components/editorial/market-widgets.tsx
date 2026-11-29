@@ -295,6 +295,7 @@ function PriceCard() {
 
 export function MarketWidgets() {
   const [data, setData] = useState<Data | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -309,54 +310,93 @@ export function MarketWidgets() {
   }, []);
 
   const fg = data?.fearGreed ?? null;
+  const btc = data?.btc ?? null;
+  const pts = btc?.points ?? [];
+  let spark = "";
+  if (pts.length > 1) {
+    const min = Math.min(...pts);
+    const max = Math.max(...pts);
+    const span = max - min || 1;
+    spark = pts
+      .map((p, i) => ((i / (pts.length - 1)) * 100).toFixed(1) + "," + (22 - ((p - min) / span) * 20).toFixed(1))
+      .join(" ");
+  }
+  const chip = "border border-line bg-card px-2 py-1 text-xs";
 
   return (
-    <section className="sheet border-t border-ink py-6" aria-label="Market widgets">
-      <div className="mb-3 flex items-end justify-between gap-3 border-b border-ink pb-2">
+    <section className="sheet border-t border-ink py-4" aria-label="Market widgets">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold tracking-widest uppercase">Market snapshot</h2>
-        <span className="text-xs text-muted">Not financial advice.</span>
+        <button type="button" aria-expanded={open} className="min-h-9 border border-line px-3 text-xs font-semibold" onClick={() => setOpen((o) => !o)}>
+          {open ? "Hide chart" : "Full chart"}
+        </button>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-        <PriceCard />
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {btc ? (
+          <div className="flex items-center gap-3">
+            <span className="font-serif text-xl">BTC {fmtPrice(btc.price)}</span>
+            <Change v={btc.change7d} />
+            <span className="text-xs text-muted">7d</span>
+            {spark ? (
+              <svg viewBox="0 0 100 24" width="72" height="20" aria-hidden="true">
+                <polyline points={spark} fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent" />
+              </svg>
+            ) : null}
+          </div>
+        ) : (
+          <span className="text-xs text-muted">Loading prices…</span>
+        )}
         {fg ? (
-          <Card title="Fear & Greed" tag="Daily" className="md:col-span-2">
-            <div className="my-auto">
-              <Gauge value={fg.value} label={fg.label} />
-            </div>
-          </Card>
+          <span className={chip}>
+            Fear &amp; Greed <b>{fg.value}</b> {fg.label}
+          </span>
         ) : null}
-        {data && data.marketCap !== null ? (
-          <Card title="Total market cap" tag="24H" className="md:col-span-2">
-            <div className="my-auto py-3">
-              <p className="font-serif text-3xl">{usd(data.marketCap)}</p>
-              {data.marketCapChange !== null ? <Change v={data.marketCapChange} /> : null}
-              <p className="mt-1 text-xs text-muted">All cryptocurrencies combined</p>
-              {data.marketVolume !== null ? <p className="text-xs text-muted">24h volume {usd(data.marketVolume)}</p> : null}
-            </div>
-          </Card>
-        ) : null}
-        {data && data.btcDominance !== null ? (
-          <Card title="Bitcoin dominance" className="col-span-2 md:col-span-4">
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="font-serif text-2xl">{data.btcDominance.toFixed(1)}%</span>
-              <span className="text-xs text-muted">of total crypto market cap</span>
-            </div>
-            <div className="mt-2 h-2 bg-line">
-              <div className="h-full bg-accent" style={{ width: `${Math.min(100, data.btcDominance)}%` }} />
-            </div>
-          </Card>
-        ) : null}
+        {data && data.marketCap !== null ? <span className={chip}>Mkt cap <b>{usd(data.marketCap)}</b></span> : null}
+        {data && data.btcDominance !== null ? <span className={chip}>BTC dom. <b>{data.btcDominance.toFixed(1)}%</b></span> : null}
       </div>
+      {open ? (
+        <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+          <PriceCard />
+          {fg ? (
+            <Card title="Fear & Greed" tag="Daily" className="md:col-span-2">
+              <div className="my-auto">
+                <Gauge value={fg.value} label={fg.label} />
+              </div>
+            </Card>
+          ) : null}
+          {data && data.marketCap !== null ? (
+            <Card title="Total market cap" tag="24H" className="md:col-span-2">
+              <div className="my-auto py-3">
+                <p className="font-serif text-3xl">{usd(data.marketCap)}</p>
+                {data.marketCapChange !== null ? <Change v={data.marketCapChange} /> : null}
+                <p className="mt-1 text-xs text-muted">All cryptocurrencies combined</p>
+                {data.marketVolume !== null ? <p className="text-xs text-muted">24h volume {usd(data.marketVolume)}</p> : null}
+              </div>
+            </Card>
+          ) : null}
+          {data && data.btcDominance !== null ? (
+            <Card title="Bitcoin dominance" className="col-span-2 md:col-span-4">
+              <div className="mt-1 flex items-baseline justify-between">
+                <span className="font-serif text-2xl">{data.btcDominance.toFixed(1)}%</span>
+                <span className="text-xs text-muted">of total crypto market cap</span>
+              </div>
+              <div className="mt-2 h-2 bg-line">
+                <div className="h-full bg-accent" style={{ width: Math.min(100, data.btcDominance) + "%" }} />
+              </div>
+            </Card>
+          ) : null}
+        </div>
+      ) : null}
       <p className="mt-2 text-xs text-muted">
-        Fear &amp; Greed Index:{" "}
-        <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer" className="underline">
-          alternative.me
-        </a>
-        . Market data:{" "}
+        Data:{" "}
         <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="underline">
           CoinGecko
         </a>
-        . Values can lag by minutes to a day.{data ? " Updated " + new Date(data.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + "." : null}
+        ,{" "}
+        <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer" className="underline">
+          alternative.me
+        </a>
+        . Not financial advice.
       </p>
     </section>
   );
