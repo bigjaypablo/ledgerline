@@ -294,11 +294,26 @@ function PriceCard() {
 }
 
 function MiniMeter({ value }: { value: number }) {
-  const v = Math.max(2, Math.min(100, value));
+  const v = Math.max(0, Math.min(100, value));
+  const colors = ["#c0392b", "#e67e22", "#e0b02a", "#8dbf3f", "#2f9e5f"];
+  const ang = ((180 - v * 1.8) * Math.PI) / 180;
+  const mx = 50 + 40 * Math.cos(ang);
+  const my = 50 - 40 * Math.sin(ang);
   return (
-    <svg viewBox="0 0 100 56" className="mx-auto block w-24" aria-hidden="true">
-      <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" className="text-line" pathLength={100} />
-      <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke={colorFor(value)} strokeWidth="9" strokeLinecap="round" pathLength={100} strokeDasharray={v + " 100"} />
+    <svg viewBox="0 0 100 58" className="mx-auto block w-28" aria-hidden="true">
+      {colors.map((c, i) => (
+        <path
+          key={i}
+          d="M10 50 A40 40 0 0 1 90 50"
+          fill="none"
+          stroke={c}
+          strokeWidth="9"
+          pathLength={100}
+          strokeDasharray="18 82"
+          strokeDashoffset={-(i * 20 + 1)}
+        />
+      ))}
+      <circle cx={mx} cy={my} r="5.5" fill="#ffffff" stroke="#1f1d1a" strokeWidth="2" />
     </svg>
   );
 }
@@ -339,7 +354,7 @@ export function MarketWidgets() {
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold tracking-widest uppercase">Market snapshot</h2>
         <button type="button" aria-expanded={open} className="min-h-9 border border-line px-3 text-xs font-semibold" onClick={() => setOpen((o) => !o)}>
-          {open ? "Hide chart" : "Full chart"}
+          {open ? "Hide" : "Chart"}
         </button>
       </div>
       <div className="snap-row mt-3 gap-2" role="group" aria-label="Market cards, swipe sideways">
@@ -398,15 +413,8 @@ export function MarketWidgets() {
         ) : null}
       </div>
       {open ? (
-        <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        <div className="mt-3">
           <PriceCard />
-          {fg ? (
-            <Card title="Fear & Greed" tag="Daily" className="md:col-span-2">
-              <div className="my-auto">
-                <Gauge value={fg.value} label={fg.label} />
-              </div>
-            </Card>
-          ) : null}
         </div>
       ) : null}
       <p className="mt-2 text-xs text-muted">
