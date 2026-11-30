@@ -6,14 +6,15 @@
 @import "@fontsource/source-serif-4/400.css";
 @import "@fontsource/source-serif-4/400-italic.css";
 @import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
 @import "@fontsource/roboto/400.css";
 @import "@fontsource/roboto/500.css";
 @import "@fontsource/roboto/700.css";
 
 @theme {
-  --font-sans: "Spectral", Georgia, serif;
-  --font-serif: "Spectral", Georgia, serif;
-  --font-body: "Spectral", Georgia, serif;
+  --font-sans: "Roboto", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, serif;
   --font-logo: "Fraunces", "Iowan Old Style", Georgia, serif;
 
   --color-paper: #f5f4f0;
@@ -374,3 +375,6 @@ article.sheet h1 + div { font-family: var(--font-read); line-height: 1.55; }
 .prose-ledger th, .prose-ledger td, .rich-body th, .rich-body td { font-family: var(--font-ui); font-size: .9375rem; line-height: 1.45; padding: .9rem 1rem; border: 1px solid var(--color-ink); text-align: left; vertical-align: top; }
 .prose-ledger th, .rich-body th { font-weight: 600; background: transparent; }
 .prose-ledger div:has(> table) { border: 0; scrollbar-width: thin; }
+
+/* Site-wide: quiet serif headlines like the reference style */
+h1.font-serif, h2.font-serif, h3.font-serif, h1.font-sans { font-weight: 400; }
