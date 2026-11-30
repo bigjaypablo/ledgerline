@@ -3,6 +3,9 @@
 @import "@fontsource/spectral/400-italic.css";
 @import "@fontsource/spectral/600.css";
 @import "@fontsource/spectral/700.css";
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/400-italic.css";
+@import "@fontsource/source-serif-4/600.css";
 @import "@fontsource/roboto/400.css";
 @import "@fontsource/roboto/500.css";
 @import "@fontsource/roboto/700.css";
@@ -357,3 +360,17 @@ html:has(.rich-body) { scroll-padding-bottom: 4rem; }
 .prose-ledger th, .prose-ledger td, .rich-body th, .rich-body td { font-size: .875rem; line-height: 1.45; padding: .7rem .75rem; border: 0; border-bottom: 1px solid var(--color-line); }
 .prose-ledger th, .rich-body th { font-weight: 600; background: transparent; }
 figcaption { font-family: "Roboto", system-ui, sans-serif; font-size: .8125rem; line-height: 1.5; color: var(--color-muted); text-align: center; }
+
+/* Article reading type, modelled on a clean editorial style */
+:root { --font-read: "Source Serif 4", Georgia, serif; --font-ui: "Roboto", system-ui, sans-serif; }
+.prose-ledger, .rich-body { font-family: var(--font-read); font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); }
+.prose-ledger p { margin-top: 1.15em; }
+.rich-body p { margin: 0 0 1.15em; }
+article.sheet h1 { font-family: var(--font-read); font-weight: 400; line-height: 1.18; letter-spacing: -0.015em; }
+article.sheet h1 + div { font-family: var(--font-read); line-height: 1.55; }
+.prose-ledger h2, .rich-body h2 { font-family: var(--font-read); font-weight: 400; font-size: 1.625rem; line-height: 1.25; letter-spacing: -0.01em; margin: 3rem 0 .9rem; }
+.prose-ledger h3, .rich-body h3 { font-family: var(--font-ui); font-weight: 600; font-size: 1.1875rem; line-height: 1.3; margin: 2rem 0 .6rem; }
+.prose-ledger table, .rich-body table { border-collapse: collapse; }
+.prose-ledger th, .prose-ledger td, .rich-body th, .rich-body td { font-family: var(--font-ui); font-size: .9375rem; line-height: 1.45; padding: .9rem 1rem; border: 1px solid var(--color-ink); text-align: left; vertical-align: top; }
+.prose-ledger th, .rich-body th { font-weight: 600; background: transparent; }
+.prose-ledger div:has(> table) { border: 0; scrollbar-width: thin; }

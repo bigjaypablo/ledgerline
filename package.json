@@ -88,7 +88,8 @@
     "@vercel/blob": "^1.0.0",
     "@fontsource/spectral": "^5.1.0",
     "@fontsource/roboto": "^5.1.0",
-    "@tiptap/extension-placeholder": "^2.11.0"
+    "@tiptap/extension-placeholder": "^2.11.0",
+    "@fontsource/source-serif-4": "^5.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
