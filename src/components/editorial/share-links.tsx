@@ -2,26 +2,38 @@ import { useEffect, useState } from "react";
 
 export function ShareLinks({ title, url }: { title: string; url: string }) {
   const [href, setHref] = useState(url);
+  const [host, setHost] = useState("");
   const [note, setNote] = useState("");
   const [native, setNative] = useState(false);
 
   useEffect(() => {
     setHref(url || window.location.href.split("#")[0]);
+    setHost(window.location.hostname);
     setNative(typeof navigator.share === "function");
   }, [url]);
 
   const t = encodeURIComponent(title);
   const u = encodeURIComponent(href);
-  const links: [string, string][] = [
-    ["X", "https://x.com/intent/post?text=" + t + "&url=" + u],
-    ["WhatsApp", "https://wa.me/?text=" + t + "%20" + u],
-    ["Telegram", "https://t.me/share/url?url=" + u + "&text=" + t],
-    ["Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u],
-    ["Threads", "https://www.threads.net/intent/post?text=" + t + "%20" + u],
+  const links: [string, string, string][] = [
+    ["𝕏", "https://x.com/intent/post?text=" + t + "&url=" + u, "Share on X"],
+    ["WhatsApp", "https://wa.me/?text=" + t + "%20" + u, "Share on WhatsApp"],
+    ["Telegram", "https://t.me/share/url?url=" + u + "&text=" + t, "Share on Telegram"],
+    ["Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u, "Share on Facebook"],
+    ["Threads", "https://www.threads.net/intent/post?text=" + t + "%20" + u, "Share on Threads"],
   ];
 
   return (
     <>
+      {host ? (
+        <a
+          href={"https://google.com/preferences/source?q=" + encodeURIComponent(host)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="act-btn act-pref"
+        >
+          ★ Make us preferred
+        </a>
+      ) : null}
       {native ? (
         <button
           type="button"
@@ -33,9 +45,9 @@ export function ShareLinks({ title, url }: { title: string; url: string }) {
           Share
         </button>
       ) : null}
-      {links.map(([name, link]) => (
-        <a key={name} href={link} target="_blank" rel="noopener noreferrer" className="act-btn">
-          {name}
+      {links.map(([label, link, name]) => (
+        <a key={name} href={link} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="act-btn">
+          {label}
         </a>
       ))}
       <button
@@ -44,13 +56,12 @@ export function ShareLinks({ title, url }: { title: string; url: string }) {
         onClick={() => {
           void navigator.clipboard
             .writeText(href)
-            .then(() => setNote("Link copied"))
+            .then(() => setNote("Copied"))
             .catch(() => setNote("Could not copy"));
         }}
       >
-        Copy link
+        {note || "Copy link"}
       </button>
-      {note ? <span className="text-xs font-normal text-muted">{note}</span> : null}
     </>
   );
 }

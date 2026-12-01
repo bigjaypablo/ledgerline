@@ -86,11 +86,11 @@ export function ArticleView({ data }: { data: ArticlePage }) {
             This research article is missing a last-checked date. Treat it as unverified until an editor confirms it.
           </p>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <div className="act-row mt-4">
           <ShareLinks title={article.title} url={canonical.startsWith("http") ? canonical : ""} />
           {data.author.xUrl ? (
             <a href={data.author.xUrl} rel="noopener noreferrer" className="act-btn">
-              Follow on X
+              Follow 𝕏
             </a>
           ) : null}
           <SaveButton articleId={article.id} />
@@ -111,18 +111,6 @@ export function ArticleView({ data }: { data: ArticlePage }) {
         </div>
         <MarkdownBody markdown={article.body} />
         <ReactionButtons articleId={article.id} />
-        {preferredHost ? (
-          <p className="mx-auto mt-4 max-w-3xl text-sm">
-            <a
-              href={`https://google.com/preferences/source?q=${encodeURIComponent(preferredHost)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-accent underline"
-            >
-              Add Ledgerline as a preferred source on Google
-            </a>
-          </p>
-        ) : null}
         <aside className="mt-8 mx-auto max-w-3xl border border-line bg-card p-4 text-sm leading-6">
           <p className="font-semibold">Information only. Not financial advice.</p>
           <p className="mt-2">
