@@ -86,14 +86,10 @@ export function ArticleView({ data }: { data: ArticlePage }) {
             This research article is missing a last-checked date. Treat it as unverified until an editor confirms it.
           </p>
         )}
-        <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-          {canonical.startsWith("http") ? (
-            <ShareLinks title={article.title} url={canonical} xHref={share} />
-          ) : (
-            <ShareFallback title={article.title} />
-          )}
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <ShareLinks title={article.title} url={canonical.startsWith("http") ? canonical : ""} />
           {data.author.xUrl ? (
-            <a href={data.author.xUrl} rel="noopener noreferrer" className="text-accent">
+            <a href={data.author.xUrl} rel="noopener noreferrer" className="act-btn">
               Follow on X
             </a>
           ) : null}
@@ -284,7 +280,7 @@ function SaveButton({ articleId }: { articleId: string }) {
   if (isPending) return null;
   if (!user) {
     return (
-      <Link to="/login" className="text-accent">
+      <Link to="/login" className="act-btn">
         Save
       </Link>
     );
@@ -292,7 +288,7 @@ function SaveButton({ articleId }: { articleId: string }) {
   return (
     <button
       type="button"
-      className="text-accent"
+      className="act-btn"
       onClick={() => {
         setNote("");
         void toggleSave({ data: { articleId } })
