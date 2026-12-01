@@ -386,3 +386,15 @@ article.sheet h1 + div { font-size: 1.0625rem; line-height: 1.5; }
 .prose-ledger h3, .rich-body h3 { font-size: 1.0625rem; margin: 1.5rem 0 .5rem; }
 .hero-head h3 { font-size: 1.625rem; line-height: 1.2; }
 @media (min-width: 768px) { .hero-head h3 { font-size: 2.5rem; } }
+
+/* Sized and positioned article images */
+.img-fig { display: block; margin: 1.5rem auto; }
+.img-s { width: 6.5rem; }
+.img-m { width: 50%; }
+.img-left { float: left; margin: .35rem 1.25rem .75rem 0; }
+.img-right { float: right; margin: .35rem 0 .75rem 1.25rem; }
+@media (max-width: 639px) {
+  .img-m.img-left, .img-m.img-right { float: none; width: 70%; margin: 1.5rem auto; }
+}
+.prose-ledger h2, .prose-ledger h3, .prose-ledger table, .prose-ledger pre, .prose-ledger hr, .prose-ledger blockquote { clear: both; }
+.prose-ledger::after { content: ""; display: table; clear: both; }

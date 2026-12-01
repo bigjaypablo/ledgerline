@@ -125,6 +125,13 @@ function handleMarkdownPaste(editor: Editor | null, event: ClipboardEvent): bool
   }
 }
 
+function parseTag(src: string): { base: string; size: "s" | "m" | "f"; align: "l" | "c" | "r" } {
+  const at = src.lastIndexOf("#");
+  const m = at > -1 ? /^([sm])([lr])?$/.exec(src.slice(at + 1)) : null;
+  if (!m) return { base: src, size: "f", align: "c" };
+  return { base: src.slice(0, at), size: m[1] as "s" | "m", align: (m[2] ?? "c") as "l" | "r" | "c" };
+}
+
 function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
   const saved = (node.attrs.title as string | null) ?? "";
   const [text, setText] = useState(saved);
@@ -135,25 +142,27 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
     const next = text.trim();
     if (next !== saved) updateAttributes({ title: next || null });
   }
-  const rawSrc = String(node.attrs.src ?? "");
-  const hashAt = rawSrc.lastIndexOf("#");
-  const tag = hashAt > -1 ? rawSrc.slice(hashAt + 1) : "";
-  const size = tag === "s" || tag === "m" ? tag : "f";
-  const base = hashAt > -1 && (tag === "s" || tag === "m" || tag === "f") ? rawSrc.slice(0, hashAt) : rawSrc;
-  function setSize(next: "s" | "m" | "f") {
-    updateAttributes({ src: next === "f" ? base : base + "#" + next });
+  const { base, size, align } = parseTag(String(node.attrs.src ?? ""));
+  function write(nextSize: "s" | "m" | "f", nextAlign: "l" | "c" | "r") {
+    const tag = nextSize === "f" ? "" : nextSize + (nextAlign === "c" ? "" : nextAlign);
+    updateAttributes({ src: tag ? base + "#" + tag : base });
   }
   const width = size === "s" ? "6.5rem" : size === "m" ? "50%" : "100%";
+  const justify = align === "l" ? "flex-start" : align === "r" ? "flex-end" : "center";
   const opt = "min-h-9 min-w-16 border px-3 text-xs font-semibold";
+  const on = " border-ink bg-ink text-inverse-fg";
+  const off = " border-line bg-card";
   return (
     <NodeViewWrapper className="my-3">
-      <div className="mx-auto" style={{ width }}>
-        <img
-          src={base}
-          alt={(node.attrs.alt as string | null) ?? ""}
-          className={selected ? "block w-full outline outline-2 outline-offset-2" : "block w-full"}
-          draggable={false}
-        />
+      <div style={{ display: "flex", justifyContent: justify }}>
+        <div style={{ width }}>
+          <img
+            src={base}
+            alt={(node.attrs.alt as string | null) ?? ""}
+            className={selected ? "block w-full outline outline-2 outline-offset-2" : "block w-full"}
+            draggable={false}
+          />
+        </div>
       </div>
       <div className="mt-2 flex items-center justify-center gap-1" contentEditable={false}>
         {(
@@ -168,8 +177,29 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
             type="button"
             aria-pressed={size === key}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setSize(key)}
-            className={size === key ? opt + " border-ink bg-ink text-inverse-fg" : opt + " border-line bg-card"}
+            onClick={() => write(key, align)}
+            className={opt + (size === key ? on : off)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 flex items-center justify-center gap-1" contentEditable={false}>
+        {(
+          [
+            ["l", "Left"],
+            ["c", "Center"],
+            ["r", "Right"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            disabled={size === "f"}
+            aria-pressed={align === key}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => write(size, key)}
+            className={opt + (size !== "f" && align === key ? on : off) + (size === "f" ? " opacity-40" : "")}
           >
             {label}
           </button>
