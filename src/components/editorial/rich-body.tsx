@@ -135,14 +135,46 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
     const next = text.trim();
     if (next !== saved) updateAttributes({ title: next || null });
   }
+  const rawSrc = String(node.attrs.src ?? "");
+  const hashAt = rawSrc.lastIndexOf("#");
+  const tag = hashAt > -1 ? rawSrc.slice(hashAt + 1) : "";
+  const size = tag === "s" || tag === "m" ? tag : "f";
+  const base = hashAt > -1 && (tag === "s" || tag === "m" || tag === "f") ? rawSrc.slice(0, hashAt) : rawSrc;
+  function setSize(next: "s" | "m" | "f") {
+    updateAttributes({ src: next === "f" ? base : base + "#" + next });
+  }
+  const width = size === "s" ? "6.5rem" : size === "m" ? "50%" : "100%";
+  const opt = "min-h-9 min-w-16 border px-3 text-xs font-semibold";
   return (
     <NodeViewWrapper className="my-3">
-      <img
-        src={node.attrs.src as string}
-        alt={(node.attrs.alt as string | null) ?? ""}
-        className={selected ? "block w-full outline outline-2 outline-offset-2" : "block w-full"}
-        draggable={false}
-      />
+      <div className="mx-auto" style={{ width }}>
+        <img
+          src={base}
+          alt={(node.attrs.alt as string | null) ?? ""}
+          className={selected ? "block w-full outline outline-2 outline-offset-2" : "block w-full"}
+          draggable={false}
+        />
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-1" contentEditable={false}>
+        {(
+          [
+            ["s", "Small"],
+            ["m", "Medium"],
+            ["f", "Full"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={size === key}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setSize(key)}
+            className={size === key ? opt + " border-ink bg-ink text-inverse-fg" : opt + " border-line bg-card"}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <input
         type="text"
         value={text}

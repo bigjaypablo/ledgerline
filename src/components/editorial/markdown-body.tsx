@@ -70,9 +70,14 @@ export function MarkdownBody({ markdown }: { markdown: string }) {
               typeof src === "string" &&
               (src.startsWith("/") || src.startsWith("https://") || src.startsWith("data:image/jpeg"));
             if (!allowed) return null;
+            const cut = src.lastIndexOf("#");
+            const tag = cut > -1 ? src.slice(cut + 1) : "";
+            const sized = tag === "s" || tag === "m";
+            const clean = sized ? src.slice(0, cut) : src;
+            const wide = tag === "s" ? "6.5rem" : tag === "m" ? "50%" : "100%";
             return (
               <span className="my-6 block">
-                <img src={src} alt={alt ?? ""} className="w-full rounded-sm" />
+                <img src={clean} alt={alt ?? ""} className="mx-auto rounded-sm" style={{ width: wide, maxWidth: "100%" }} />
                 {title ? <span className="mt-2 block text-center text-xs leading-5 text-muted">{title}</span> : null}
               </span>
             );
