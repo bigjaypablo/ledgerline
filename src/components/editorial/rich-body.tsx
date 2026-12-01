@@ -133,8 +133,8 @@ function parseTag(src: string): { base: string; size: "s" | "m" | "f"; align: "l
 }
 
 function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
-  const saved = (node.attrs.title as string | null) ?? "";
-  const savedAlt = (node.attrs.alt as string | null) ?? "";
+  const saved = String(node.attrs.title ?? "");
+  const savedAlt = String(node.attrs.alt ?? "");
   const [text, setText] = useState(saved);
   const [altText, setAltText] = useState(savedAlt);
   const [open, setOpen] = useState(false);
