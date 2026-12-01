@@ -134,13 +134,23 @@ function parseTag(src: string): { base: string; size: "s" | "m" | "f"; align: "l
 
 function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
   const saved = (node.attrs.title as string | null) ?? "";
+  const savedAlt = (node.attrs.alt as string | null) ?? "";
   const [text, setText] = useState(saved);
+  const [altText, setAltText] = useState(savedAlt);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     setText(saved);
   }, [saved]);
-  function commit() {
+  useEffect(() => {
+    setAltText(savedAlt);
+  }, [savedAlt]);
+  function commitCaption() {
     const next = text.trim();
     if (next !== saved) updateAttributes({ title: next || null });
+  }
+  function commitAlt() {
+    const next = altText.trim();
+    if (next !== savedAlt) updateAttributes({ alt: next });
   }
   const { base, size, align } = parseTag(String(node.attrs.src ?? ""));
   function write(nextSize: "s" | "m" | "f", nextAlign: "l" | "c" | "r") {
@@ -152,75 +162,105 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
   const opt = "min-h-9 min-w-16 border px-3 text-xs font-semibold";
   const on = " border-ink bg-ink text-inverse-fg";
   const off = " border-line bg-card";
+  const weakAlt = !savedAlt.trim() || /^\d+$/.test(savedAlt.trim());
+  const field = "mt-1 w-full border border-line bg-card px-2 py-1 text-sm";
+  const keys = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.currentTarget.blur();
+    }
+  };
   return (
     <NodeViewWrapper className="my-3">
       <div style={{ display: "flex", justifyContent: justify }}>
         <div style={{ width }}>
           <img
             src={base}
-            alt={(node.attrs.alt as string | null) ?? ""}
+            alt={savedAlt}
             className={selected ? "block w-full outline outline-2 outline-offset-2" : "block w-full"}
             draggable={false}
           />
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-center gap-1" contentEditable={false}>
-        {(
-          [
-            ["s", "Small"],
-            ["m", "Medium"],
-            ["f", "Full"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={size === key}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => write(key, align)}
-            className={opt + (size === key ? on : off)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mt-2 flex items-center justify-between gap-2" contentEditable={false}>
+        <p className="min-w-0 flex-1 truncate text-xs text-muted">{saved || (weakAlt ? "Needs a description" : savedAlt)}</p>
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setOpen((o) => !o)}
+          className={opt + (open ? on : off)}
+        >
+          {open ? "Done" : "Edit"}
+        </button>
       </div>
-      <div className="mt-1 flex items-center justify-center gap-1" contentEditable={false}>
-        {(
-          [
-            ["l", "Left"],
-            ["c", "Center"],
-            ["r", "Right"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            disabled={size === "f"}
-            aria-pressed={align === key}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => write(size, key)}
-            className={opt + (size !== "f" && align === key ? on : off) + (size === "f" ? " opacity-40" : "")}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <input
-        type="text"
-        value={text}
-        placeholder="Add a caption (optional)"
-        aria-label="Image caption"
-        className="mt-2 w-full border border-line bg-card px-2 py-1 text-center text-sm"
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === "Enter") {
-            e.preventDefault();
-            e.currentTarget.blur();
-          }
-        }}
-      />
+      {open ? (
+        <div className="mt-2 border border-line bg-card p-2" contentEditable={false}>
+          <div className="flex flex-wrap items-center justify-center gap-1">
+            {(
+              [
+                ["s", "Small"],
+                ["m", "Medium"],
+                ["f", "Full"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={size === key}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => write(key, align)}
+                className={opt + (size === key ? on : off)}
+              >
+                {label}
+              </button>
+            ))}
+            {(
+              [
+                ["l", "Left"],
+                ["c", "Center"],
+                ["r", "Right"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                disabled={size === "f"}
+                aria-pressed={align === key}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => write(size, key)}
+                className={opt + (size !== "f" && align === key ? on : off) + (size === "f" ? " opacity-40" : "")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="mt-2 block text-xs font-semibold">
+            Description (alt text)
+            <input
+              type="text"
+              value={altText}
+              placeholder="Describe the image, e.g. Ethereum logo"
+              className={field}
+              onChange={(e) => setAltText(e.target.value)}
+              onBlur={commitAlt}
+              onKeyDown={keys}
+            />
+          </label>
+          <label className="mt-2 block text-xs font-semibold">
+            Caption (optional)
+            <input
+              type="text"
+              value={text}
+              placeholder="Shown under the image"
+              className={field}
+              onChange={(e) => setText(e.target.value)}
+              onBlur={commitCaption}
+              onKeyDown={keys}
+            />
+          </label>
+        </div>
+      ) : null}
     </NodeViewWrapper>
   );
 }
