@@ -378,3 +378,11 @@ article.sheet h1 + div { font-family: var(--font-read); line-height: 1.55; }
 
 /* Site-wide: quiet serif headlines like the reference style */
 h1.font-serif, h2.font-serif, h3.font-serif, h1.font-sans { font-weight: 400; }
+
+/* Tighter reading scale: body slightly smaller, standfirst below body size, calmer headings */
+.prose-ledger, .rich-body { font-size: 1rem; line-height: 1.6; }
+article.sheet h1 + div { font-size: 1.0625rem; line-height: 1.5; }
+.prose-ledger h2, .rich-body h2 { font-size: 1.375rem; margin: 2.25rem 0 .7rem; }
+.prose-ledger h3, .rich-body h3 { font-size: 1.0625rem; margin: 1.5rem 0 .5rem; }
+.hero-head h3 { font-size: 1.625rem; line-height: 1.2; }
+@media (min-width: 768px) { .hero-head h3 { font-size: 2.5rem; } }
