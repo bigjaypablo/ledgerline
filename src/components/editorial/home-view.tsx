@@ -72,6 +72,9 @@ export function HomeView({ data }: { data: HomeData }) {
   const { lead } = data;
   const shown = new Set<string>([lead?.id ?? "", ...data.secondary.slice(0, 3).map((c) => c.id)]);
   const latest = data.latest.filter((c) => !shown.has(c.id));
+  const listed = latest.length > 0 ? data.latest.filter((c) => c.id !== latest[0].id).slice(0, 6) : [];
+  const seenAbove = new Set<string>([lead?.id ?? "", latest[0]?.id ?? "", ...listed.map((c) => c.id)]);
+  const more = data.secondary.filter((c) => !seenAbove.has(c.id));
   return (
     <PublicShell>
       <StandardsNote />
@@ -109,15 +112,13 @@ export function HomeView({ data }: { data: HomeData }) {
                 <FeatureCard card={latest[0]} />
               </div>
               <div className="lg:col-span-5">
-                <LatestList cards={data.latest.filter((c) => c.id !== latest[0].id).slice(0, 6)} />
+                <LatestList cards={listed} />
               </div>
             </div>
           </section>
         ) : null}
 
-        {data.secondary.length > 0 ? (
-          <ThumbSlider cards={data.secondary.filter((c) => !latest.some((l) => l.id === c.id))} />
-        ) : null}
+        {more.length > 0 ? <ThumbSlider cards={more} /> : null}
 
         <TopicGrid data={data} />
 
