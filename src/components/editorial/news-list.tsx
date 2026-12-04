@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { formatDate } from "@/lib/editorial/text";
+import { timeAgo } from "@/lib/editorial/text";
 import type { Card } from "@/lib/editorial/types";
 
 const TABS = [
@@ -55,7 +55,7 @@ export function NewsList({ cards, limit = 8 }: { cards: Card[]; limit?: number }
               <span className="min-w-0">
                 <span className="block text-base leading-snug">{c.title}</span>
                 <span className="mt-1 block text-xs tracking-wide text-muted uppercase">
-                  {c.categoryName} · {formatDate(c.publishedAt)}
+                  {c.categoryName} · <span suppressHydrationWarning>{timeAgo(c.publishedAt)}</span>
                 </span>
               </span>
             </Link>

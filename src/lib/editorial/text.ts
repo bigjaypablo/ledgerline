@@ -153,3 +153,16 @@ export function publishErrors(input: {
   });
   return errors;
 }
+
+export function timeAgo(value: string): string {
+  const at = new Date(value).getTime();
+  if (!value || Number.isNaN(at)) return formatDate(value);
+  const mins = Math.floor((Date.now() - at) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + " min ago";
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + (days === 1 ? " day ago" : " days ago");
+  return formatDate(value);
+}

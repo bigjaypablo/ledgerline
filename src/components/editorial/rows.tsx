@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Cover } from "@/components/editorial/cards";
-import { formatDate, safeImageSrc } from "@/lib/editorial/text";
+import { formatDate, safeImageSrc, timeAgo } from "@/lib/editorial/text";
 import type { Card } from "@/lib/editorial/types";
 
 export function ThumbRow({ card }: { card: Card }) {
@@ -19,7 +19,7 @@ export function ThumbRow({ card }: { card: Card }) {
           </Link>
         </h3>
         <p className="mt-2 text-xs font-semibold tracking-wide text-muted uppercase">
-          <time dateTime={card.publishedAt}>{formatDate(card.publishedAt)}</time>
+          <time dateTime={card.publishedAt} suppressHydrationWarning>{timeAgo(card.publishedAt)}</time>
           <span aria-hidden> · </span>
           {card.readingMinutes} min
         </p>
@@ -42,7 +42,7 @@ export function FeatureCard({ card }: { card: Card }) {
       </h3>
       <p className="mt-2 text-base leading-7 text-muted">{card.summary}</p>
       <p className="mt-2 text-xs font-semibold tracking-wide text-muted uppercase">
-        <time dateTime={card.publishedAt}>{formatDate(card.publishedAt)}</time>
+        <time dateTime={card.publishedAt} suppressHydrationWarning>{timeAgo(card.publishedAt)}</time>
         <span aria-hidden> · </span>
         {card.categoryName}
         <span aria-hidden> · </span>

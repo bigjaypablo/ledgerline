@@ -11,11 +11,11 @@ import { MarketWidgets } from "@/components/editorial/market-widgets";
 import { trackAffiliateClick } from "@/lib/editorial/public";
 import type { Card, HomeData } from "@/lib/editorial/types";
 
-function slideCards(data: HomeData): Card[] {
+function slideCards(data: HomeData, skipId?: string): Card[] {
   const seen = new Set<string>();
   const cards: Card[] = [];
   for (const card of [data.lead, ...data.secondary.slice(0, 3), ...data.picks, ...data.latest, ...data.crypto]) {
-    if (!card || seen.has(card.id)) continue;
+    if (!card || card.id === skipId || seen.has(card.id)) continue;
     seen.add(card.id);
     cards.push(card);
     if (cards.length === 8) break;
@@ -86,7 +86,7 @@ export function HomeView({ data }: { data: HomeData }) {
       <main>
         {lead ? (
           <>
-            <LeadSlideshow cards={slideCards(data)} />
+            <LeadSlideshow cards={slideCards(data, feature?.id)} />
           </>
         ) : (
           <section className="sheet py-12">
