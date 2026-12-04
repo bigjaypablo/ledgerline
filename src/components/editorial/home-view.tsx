@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Cover } from "@/components/editorial/cards";
-import { TopicGrid } from "@/components/editorial/topic-grid";
-import { FeatureCard, LatestList } from "@/components/editorial/rows";
+import { NewsList } from "@/components/editorial/news-list";
+import { FeatureCard } from "@/components/editorial/rows";
 import { ThumbSlider } from "@/components/editorial/thumb-slider";
 import { PublicShell } from "@/components/editorial/shell";
 import { NewsletterBand } from "@/components/editorial/newsletter-band";
@@ -70,11 +70,16 @@ function StandardsNote() {
 
 export function HomeView({ data }: { data: HomeData }) {
   const { lead } = data;
-  const shown = new Set<string>([lead?.id ?? "", ...data.secondary.slice(0, 3).map((c) => c.id)]);
-  const latest = data.latest.filter((c) => !shown.has(c.id));
-  const listed = latest.length > 0 ? data.latest.filter((c) => c.id !== latest[0].id).slice(0, 6) : [];
-  const seenAbove = new Set<string>([lead?.id ?? "", latest[0]?.id ?? "", ...listed.map((c) => c.id)]);
-  const more = data.secondary.filter((c) => !seenAbove.has(c.id));
+  const feature = data.latest.find((c) => c.id !== lead?.id) ?? null;
+  const seen = new Set<string>();
+  const pool: Card[] = [];
+  for (const c of [...data.latest, ...data.secondary, ...data.crypto, ...data.ai, ...data.saas, ...data.guides]) {
+    if (!c || seen.has(c.id) || c.id === lead?.id || c.id === feature?.id) continue;
+    seen.add(c.id);
+    pool.push(c);
+  }
+  pool.sort((x, y) => Date.parse(y.publishedAt) - Date.parse(x.publishedAt));
+  const more = pool.slice(8);
   return (
     <PublicShell>
       <StandardsNote />
@@ -105,22 +110,22 @@ export function HomeView({ data }: { data: HomeData }) {
 
         <MarketWidgets />
 
-        {latest.length > 0 ? (
+        {feature || pool.length > 0 ? (
           <section className="sheet border-t border-ink py-8">
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <FeatureCard card={latest[0]} />
-              </div>
-              <div className="lg:col-span-5">
-                <LatestList cards={listed} />
+              {feature ? (
+                <div className="lg:col-span-7">
+                  <FeatureCard card={feature} />
+                </div>
+              ) : null}
+              <div className={feature ? "lg:col-span-5" : "lg:col-span-12"}>
+                <NewsList cards={pool} />
               </div>
             </div>
           </section>
         ) : null}
 
         {more.length > 0 ? <ThumbSlider cards={more} /> : null}
-
-        <TopicGrid data={data} />
 
         {data.picks.length > 0 ? (
           <section className="bg-ink text-inverse-fg">
