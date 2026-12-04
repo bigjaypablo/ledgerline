@@ -4,6 +4,7 @@ import { Cover } from "@/components/editorial/cards";
 import { NewsList } from "@/components/editorial/news-list";
 import { TopicSections } from "@/components/editorial/topic-sections";
 import { TopicSections } from "@/components/editorial/topic-sections";
+import { TopicSections } from "@/components/editorial/topic-sections";
 import { FeatureCard } from "@/components/editorial/rows";
 import { ThumbSlider } from "@/components/editorial/thumb-slider";
 import { PublicShell } from "@/components/editorial/shell";
@@ -128,6 +129,8 @@ export function HomeView({ data }: { data: HomeData }) {
         ) : null}
 
         {more.length > 0 ? <ThumbSlider cards={more} /> : null}
+
+        <TopicSections data={data} skip={[lead?.id ?? "", feature?.id ?? "", ...pool.slice(0, 8).map((c) => c.id)]} />
 
         <TopicSections data={data} skip={[lead?.id ?? "", feature?.id ?? "", ...pool.slice(0, 8).map((c) => c.id)]} />
 

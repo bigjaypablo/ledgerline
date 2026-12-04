@@ -425,3 +425,6 @@ article.sheet h1 + div { font-size: 1.0625rem; line-height: 1.5; }
 
 /* Topic sections: wider, shorter lead image */
 .topic-lead .frame-photo { aspect-ratio: 16 / 9; }
+
+/* Topic sections: wider, shorter lead image */
+.topic-lead .frame-photo { aspect-ratio: 16 / 9; }
