@@ -6,7 +6,6 @@ import { TopicSections } from "@/components/editorial/topic-sections";
 import { MostRead } from "@/components/editorial/most-read";
 import { AnalysisList } from "@/components/editorial/analysis-list";
 import { FeatureCard } from "@/components/editorial/rows";
-import { ThumbSlider } from "@/components/editorial/thumb-slider";
 import { PublicShell } from "@/components/editorial/shell";
 import { NewsletterBand } from "@/components/editorial/newsletter-band";
 import { LeadSlideshow } from "@/components/editorial/slideshow";
@@ -82,7 +81,6 @@ export function HomeView({ data }: { data: HomeData }) {
     pool.push(c);
   }
   pool.sort((x, y) => Date.parse(y.publishedAt) - Date.parse(x.publishedAt));
-  const more = pool.slice(8);
   return (
     <PublicShell>
       <StandardsNote />
@@ -128,7 +126,6 @@ export function HomeView({ data }: { data: HomeData }) {
           </section>
         ) : null}
 
-        {more.length > 0 ? <ThumbSlider cards={more} /> : null}
 
         <MostRead cards={data.mostRead ?? []} />
 
@@ -137,27 +134,6 @@ export function HomeView({ data }: { data: HomeData }) {
         <TopicSections data={data} skip={[lead?.id ?? "", feature?.id ?? "", ...pool.slice(0, 8).map((c) => c.id)]} />
 
 
-
-        {data.picks.length > 0 ? (
-          <section className="bg-ink text-inverse-fg">
-            <div className="sheet py-8">
-              <h2 className="text-sm font-bold tracking-widest uppercase">Editor's picks</h2>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                {data.picks.map((card) => (
-                  <article key={card.id}>
-                    <Cover card={card} />
-                    <p className="mt-3 text-xs font-bold tracking-widest text-accent uppercase">{card.label}</p>
-                    <h3 className="mt-1 font-serif text-xl font-semibold leading-snug">
-                      <Link to="/article/$slug" params={{ slug: card.slug }}>
-                        {card.title}
-                      </Link>
-                    </h3>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
 
         {data.tools.length > 0 ? (
           <section className="sheet py-8">

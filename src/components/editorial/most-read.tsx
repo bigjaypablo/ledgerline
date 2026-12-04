@@ -16,7 +16,10 @@ export function MostRead({ cards }: { cards: Card[] }) {
           <Link to="/article/$slug" params={{ slug: first.slug }} className="block" draggable={false}>
             <Cover card={first} />
           </Link>
-          <h3 className="mt-3 font-serif text-2xl leading-tight">
+          <h3 className="mt-3 flex gap-3 font-serif text-2xl leading-tight">
+            <span className="news-num mt-1" aria-hidden="true">
+              1
+            </span>
             <Link to="/article/$slug" params={{ slug: first.slug }}>
               {first.title}
             </Link>
