@@ -88,6 +88,7 @@ export type HomeData = {
   saas: Card[];
   guides: Card[];
   picks: Card[];
+  mostRead: Card[];
   categories: Category[];
   tools: Tool[];
   settings: Settings;

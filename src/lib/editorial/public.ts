@@ -165,6 +165,21 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   ]);
   const lead = cards.find((card) => card.featured) ?? cards[0] ?? null;
   const rest = cards.filter((card) => card.slug !== lead?.slug);
+  let mostRead: Card[] = [];
+  try {
+    const hot = await sql<{ article_id: string; n: number }>`
+      select article_id, count(*)::int as n
+      from page_events
+      where kind = 'view' and article_id is not null and created_at > now() - interval '7 days'
+      group by article_id
+      order by n desc
+      limit 12
+    `;
+    const rank = new Map(hot.map((h, i) => [h.article_id, i]));
+    mostRead = cards.filter((c) => rank.has(c.id)).sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)).slice(0, 6);
+  } catch {
+    mostRead = [];
+  }
   return {
     lead,
     secondary: rest.slice(0, 24),
@@ -176,6 +191,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       .filter((card) => card.categorySlug === "guides" || card.categorySlug === "comparisons")
       .slice(0, 6),
     picks: cards.filter((card) => card.deepDive).slice(0, 4),
+    mostRead,
     categories,
     tools,
     settings,
