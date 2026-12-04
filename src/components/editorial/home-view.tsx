@@ -4,6 +4,7 @@ import { Cover } from "@/components/editorial/cards";
 import { NewsList } from "@/components/editorial/news-list";
 import { TopicSections } from "@/components/editorial/topic-sections";
 import { MostRead } from "@/components/editorial/most-read";
+import { AnalysisList } from "@/components/editorial/analysis-list";
 import { FeatureCard } from "@/components/editorial/rows";
 import { ThumbSlider } from "@/components/editorial/thumb-slider";
 import { PublicShell } from "@/components/editorial/shell";
@@ -130,6 +131,8 @@ export function HomeView({ data }: { data: HomeData }) {
         {more.length > 0 ? <ThumbSlider cards={more} /> : null}
 
         <MostRead cards={data.mostRead ?? []} />
+
+        <AnalysisList items={data.analysis ?? []} />
 
         <TopicSections data={data} skip={[lead?.id ?? "", feature?.id ?? "", ...pool.slice(0, 8).map((c) => c.id)]} />
 

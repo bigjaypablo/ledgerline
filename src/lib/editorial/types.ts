@@ -79,6 +79,8 @@ export type Comment = {
   avatarUrl: string | null;
 };
 
+export type AnalysisItem = { card: Card; author: string; avatar: string };
+
 export type HomeData = {
   lead: Card | null;
   secondary: Card[];
@@ -89,6 +91,7 @@ export type HomeData = {
   guides: Card[];
   picks: Card[];
   mostRead: Card[];
+  analysis?: AnalysisItem[];
   categories: Category[];
   tools: Tool[];
   settings: Settings;

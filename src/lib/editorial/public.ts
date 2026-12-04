@@ -180,6 +180,26 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   } catch {
     mostRead = [];
   }
+  let analysis: { card: Card; author: string; avatar: string }[] = [];
+  try {
+    const picks = cards.filter((c) => c.deepDive || c.label === "Independent research").slice(0, 4);
+    if (picks.length > 0) {
+      const who = await sql<{ id: string; display_name: string | null; avatar_url: string | null }>`
+        select a.id, p.display_name, p.avatar_url
+        from articles a
+        left join profiles p on p.user_id = a.author_id
+        where a.status = 'published'
+      `;
+      const byId = new Map(who.map((w) => [w.id, w]));
+      analysis = picks.map((card) => ({
+        card,
+        author: byId.get(card.id)?.display_name || "Ledgerline",
+        avatar: byId.get(card.id)?.avatar_url || "",
+      }));
+    }
+  } catch {
+    analysis = [];
+  }
   return {
     lead,
     secondary: rest.slice(0, 24),
@@ -192,6 +212,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       .slice(0, 6),
     picks: cards.filter((card) => card.deepDive).slice(0, 4),
     mostRead,
+    analysis,
     categories,
     tools,
     settings,
