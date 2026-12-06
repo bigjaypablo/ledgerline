@@ -39,6 +39,8 @@ export const STATUS_HELP = {
 } as const;
 
 export const TASK_LABEL = {
+  airdrop: "Airdrop",
+  ico: "ICO / token sale",
   social: "Social tasks",
   form: "Fill a form",
   testnet: "Testnet",

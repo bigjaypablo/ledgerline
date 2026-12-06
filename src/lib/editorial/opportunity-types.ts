@@ -10,6 +10,8 @@ export const REWARD_STATUSES = [
   "distributed",
 ] as const;
 export const TASK_TYPES = [
+  "airdrop",
+  "ico",
   "social",
   "form",
   "testnet",

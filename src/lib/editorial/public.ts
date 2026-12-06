@@ -1127,3 +1127,55 @@ export const getTagPage = createServerFn({ method: "GET" })
     `;
     return { name: t[0].name, slug: data.slug, articles: rows.map(asCard) };
   });
+
+const SECTIONS = {
+  learn: {
+    name: "Learn",
+    description: "Guides, comparisons and plain explanations of how crypto works.",
+    slugs: ["guides", "comparisons", "crypto"],
+  },
+  insights: {
+    name: "Insights",
+    description: "Research on industry developments, projects and what they mean for you.",
+    slugs: ["research", "research", "research"],
+  },
+} as const;
+
+export const getSectionPage = createServerFn({ method: "GET" })
+  .validator((input: { section: "learn" | "insights"; page?: number }) => ({
+    section: input?.section === "insights" ? ("insights" as const) : ("learn" as const),
+    page: Math.max(1, Math.floor(Number(input?.page) || 1)),
+  }))
+  .handler(async ({ data }) => {
+    const sql = await getSql();
+    const { name, description, slugs } = SECTIONS[data.section];
+    const [a, b, c] = slugs;
+    const limit = 12;
+    const offset = (data.page - 1) * limit;
+    const [countRows, rows, settings] = await Promise.all([
+      sql<{ n: number }>`
+        select count(*)::int as n from articles
+        where status = 'published' and category_slug in (${a}, ${b}, ${c})
+      `,
+      sql<CardRow>`
+        select a.id, a.slug, a.title, a.summary, a.category_slug, c.name as category_name,
+               a.label, a.cover_image, a.cover_alt, a.cover_caption,
+               a.published_at, a.updated_at, a.reading_minutes, a.featured, a.deep_dive, a.last_checked
+        from articles a
+        join categories c on c.slug = a.category_slug
+        where a.status = 'published' and a.category_slug in (${a}, ${b}, ${c})
+        order by a.published_at desc nulls last
+        limit ${limit} offset ${offset}
+      `,
+      loadSettings(),
+    ]);
+    const total = num(countRows[0]?.n);
+    return {
+      category: { slug: data.section, name, description },
+      articles: rows.map(asCard),
+      page: data.page,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      total,
+      settings,
+    };
+  });

@@ -11,11 +11,9 @@ import { PriceTicker } from "@/components/editorial/ticker";
 import { MobileMenu } from "@/components/editorial/menu/mobile-menu";
 
 export const NAV = [
-  { to: "/crypto", label: "Crypto" },
-  { to: "/opportunities", label: "Airdrops" },
-  { to: "/guides", label: "Guides" },
-  { to: "/comparisons", label: "Comparisons" },
-  { to: "/research", label: "Research" },
+  { to: "/learn", label: "Learn" },
+  { to: "/opportunities", label: "Projects" },
+  { to: "/insights", label: "Insights" },
   { to: "/archive", label: "Archive" },
 ] as const;
 

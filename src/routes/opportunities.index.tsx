@@ -23,7 +23,7 @@ export const Route = createFileRoute("/opportunities/")({
   loader: ({ deps }) => getOpportunities({ data: deps }),
   head: () => ({
     meta: [
-      { title: "Verified Airdrops — Ledgerline" },
+      { title: "Crypto Projects — Ledgerline" },
       {
         name: "description",
         content: "Testnets, points programs and airdrops verified against official sources, with capital and risk notes.",

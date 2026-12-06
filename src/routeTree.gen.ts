@@ -24,6 +24,8 @@ import { Route as DeskRouteImport } from './routes/desk'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as DisclosureRouteImport } from './routes/disclosure'
 import { Route as GuidesRouteImport } from './routes/guides'
+import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResearchRouteImport } from './routes/research'
@@ -132,6 +134,16 @@ const DisclosureRoute = DisclosureRouteImport.update({
 const GuidesRoute = GuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsightsRoute = InsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -322,6 +334,8 @@ export interface FileRoutesByFullPath {
   '/disclaimer': typeof DisclaimerRoute
   '/disclosure': typeof DisclosureRoute
   '/guides': typeof GuidesRoute
+  '/insights': typeof InsightsRoute
+  '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
@@ -372,6 +386,8 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/disclosure': typeof DisclosureRoute
   '/guides': typeof GuidesRoute
+  '/insights': typeof InsightsRoute
+  '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
@@ -423,6 +439,8 @@ export interface FileRoutesById {
   '/disclaimer': typeof DisclaimerRoute
   '/disclosure': typeof DisclosureRoute
   '/guides': typeof GuidesRoute
+  '/insights': typeof InsightsRoute
+  '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
@@ -476,6 +494,8 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/disclosure'
     | '/guides'
+    | '/insights'
+    | '/learn'
     | '/login'
     | '/privacy'
     | '/research'
@@ -526,6 +546,8 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/disclosure'
     | '/guides'
+    | '/insights'
+    | '/learn'
     | '/login'
     | '/privacy'
     | '/research'
@@ -576,6 +598,8 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/disclosure'
     | '/guides'
+    | '/insights'
+    | '/learn'
     | '/login'
     | '/privacy'
     | '/research'
@@ -628,6 +652,8 @@ export interface RootRouteChildren {
   DisclaimerRoute: typeof DisclaimerRoute
   DisclosureRoute: typeof DisclosureRoute
   GuidesRoute: typeof GuidesRoute
+  InsightsRoute: typeof InsightsRoute
+  LearnRoute: typeof LearnRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   ResearchRoute: typeof ResearchRoute
@@ -751,6 +777,20 @@ declare module '@tanstack/react-router' {
       path: '/guides'
       fullPath: '/guides'
       preLoaderRoute: typeof GuidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insights': {
+      id: '/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof InsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1072,6 +1112,8 @@ const rootRouteChildren: RootRouteChildren = {
   DisclaimerRoute: DisclaimerRoute,
   DisclosureRoute: DisclosureRoute,
   GuidesRoute: GuidesRoute,
+  InsightsRoute: InsightsRoute,
+  LearnRoute: LearnRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   ResearchRoute: ResearchRoute,

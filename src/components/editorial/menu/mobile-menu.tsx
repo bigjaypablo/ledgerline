@@ -3,8 +3,7 @@ import type { FormEvent, ReactNode } from "react";
 import { LIBRARY } from "./menu-data";
 import { MenuAbout } from "./menu-about";
 import { MenuLink } from "./menu-link";
-import { MenuOpportunities } from "./menu-opportunities";
-import { MenuSection } from "./menu-section";
+
 
 type Props = {
   open: boolean;
@@ -45,12 +44,16 @@ export function MobileMenu({ open, onClose, q, onQ, onSearch, account }: Props) 
         </form>
       </div>
       <nav className="sheet space-y-5 pt-2 pb-12" aria-label="Menu">
-        <MenuOpportunities onNavigate={onClose} />
-        <MenuSection label="Read">
+        <div className="border-t border-line pt-2">
+          <MenuLink to="/learn" onNavigate={onClose}>Learn</MenuLink>
+          <MenuLink to="/opportunities" onNavigate={onClose}>Projects</MenuLink>
+          <MenuLink to="/insights" onNavigate={onClose}>Insights</MenuLink>
+        </div>
+        <div className="border-t border-line pt-2">
           {LIBRARY.map((i) => (
             <MenuLink key={i.to} to={i.to} onNavigate={onClose}>{i.label}</MenuLink>
           ))}
-        </MenuSection>
+        </div>
         <MenuAbout onNavigate={onClose} />
       </nav>
     </div>

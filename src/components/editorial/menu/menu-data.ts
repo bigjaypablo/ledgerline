@@ -1,10 +1,4 @@
-export const LIBRARY = [
-  { to: "/crypto", label: "Crypto" },
-  { to: "/guides", label: "Guides" },
-  { to: "/comparisons", label: "Comparisons" },
-  { to: "/research", label: "Research" },
-  { to: "/archive", label: "Archive" },
-] as const;
+export const LIBRARY = [{ to: "/archive", label: "Archive" }] as const;
 
 export const OPPORTUNITY_FILTERS = [
   { kind: "testnet", label: "Testnets" },
