@@ -5,7 +5,7 @@ import { NewsList } from "@/components/editorial/news-list";
 import { TopicSections } from "@/components/editorial/topic-sections";
 import { MostRead } from "@/components/editorial/most-read";
 import { AnalysisList } from "@/components/editorial/analysis-list";
-import { FeatureCard } from "@/components/editorial/rows";
+import { FeatureCard, ThumbRow } from "@/components/editorial/rows";
 import { PublicShell } from "@/components/editorial/shell";
 import { NewsletterBand } from "@/components/editorial/newsletter-band";
 import { LeadSlideshow } from "@/components/editorial/slideshow";
@@ -116,7 +116,8 @@ export function HomeView({ data }: { data: HomeData }) {
             <div className="grid gap-6 lg:grid-cols-12">
               {feature ? (
                 <div className="lg:col-span-7">
-                  <FeatureCard card={feature} />
+                  <div className="lg:hidden"><ThumbRow card={feature} /></div>
+                  <div className="hidden lg:block"><FeatureCard card={feature} /></div>
                 </div>
               ) : null}
               <div className={feature ? "lg:col-span-5" : "lg:col-span-12"}>

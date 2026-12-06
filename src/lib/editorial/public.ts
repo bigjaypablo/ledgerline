@@ -157,12 +157,13 @@ async function activeTools(): Promise<Tool[]> {
 
 export const getHome = createServerFn({ method: "GET" }).handler(async (): Promise<HomeData> => {
   const sql = await getSql();
-  const [cards, categories, tools, settings] = await Promise.all([
+  const [allCards, categories, tools, settings] = await Promise.all([
     publishedCards(),
     sql<Category>`select slug, name, description from categories order by sort_order asc, name asc`,
     activeTools(),
     loadSettings(),
   ]);
+  const cards = allCards.filter((card) => card.categorySlug !== "ai" && card.categorySlug !== "saas");
   const lead = cards.find((card) => card.featured) ?? cards[0] ?? null;
   const rest = cards.filter((card) => card.slug !== lead?.slug);
   let mostRead: Card[] = [];

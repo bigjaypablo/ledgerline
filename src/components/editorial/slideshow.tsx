@@ -4,15 +4,17 @@ import { Cover } from "@/components/editorial/cards";
 import type { Card } from "@/lib/editorial/types";
 
 const DELAY = 7000;
+const MAX_SLIDES = 5;
 
 export function LeadSlideshow({ cards }: { cards: Card[] }) {
+  const slides = cards.slice(0, MAX_SLIDES);
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [dx, setDx] = useState(0);
   const [paused, setPaused] = useState(false);
   const startX = useRef<number | null>(null);
   const moved = useRef(false);
-  const total = cards.length;
+  const total = slides.length;
 
   function go(next: number, d?: 1 | -1) {
     if (total < 2) return;
@@ -20,9 +22,8 @@ export function LeadSlideshow({ cards }: { cards: Card[] }) {
     setIndex(((next % total) + total) % total);
   }
 
-
   if (total === 0) return null;
-  const card = cards[index] ?? cards[0];
+  const card = slides[index] ?? slides[0];
 
   function down(e: React.PointerEvent) {
     startX.current = e.clientX;
@@ -45,21 +46,11 @@ export function LeadSlideshow({ cards }: { cards: Card[] }) {
     else if (d < -60) go(index + 1, 1);
   }
 
-  const dragStyle =
-    dx !== 0
-      ? {
-          transform: `perspective(1200px) translateX(${dx * 0.5}px) rotateY(${dx / -28}deg)`,
-          opacity: 1 - Math.min(Math.abs(dx) / 500, 0.45),
-          transition: "none",
-        }
-      : undefined;
-
   return (
     <section
-      className="sheet pt-8 pb-3"
+      className="lh"
       aria-roledescription="carousel"
       aria-label="Lead stories"
-      tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(index + 1, 1);
         if (e.key === "ArrowLeft") go(index - 1, -1);
@@ -81,46 +72,44 @@ export function LeadSlideshow({ cards }: { cards: Card[] }) {
           }
         }}
       >
-        <article key={card.id} className={`hero-slide ${dir > 0 ? "fx-next" : "fx-prev"}`} style={dragStyle}>
-          <Link to="/article/$slug" params={{ slug: card.slug }} className="hero-frame" draggable={false}>
+        <article
+          key={card.id}
+          className={dir > 0 ? "fx-next" : "fx-prev"}
+          style={dx !== 0 ? { transform: `translateX(${dx * 0.5}px)`, animation: "none" } : undefined}
+        >
+          <Link to="/article/$slug" params={{ slug: card.slug }} className="lh-frame" draggable={false}>
             <Cover card={card} eager />
+            <div className="lh-text">
+              <p className="lh-kicker">{card.categoryName}</p>
+              <h2 className="lh-title">{card.title}</h2>
+            </div>
           </Link>
-          <div className="hero-head">
-            <h3 className="font-serif text-3xl font-semibold leading-tight text-balance md:text-5xl">
-              <Link to="/article/$slug" params={{ slug: card.slug }} draggable={false}>
-                {card.title}
-              </Link>
-            </h3>
-            <Link to="/article/$slug" params={{ slug: card.slug }} className="hero-cta" draggable={false}>
-              
-              <span className="relative">Read story</span>
-            </Link>
-          </div>
         </article>
       </div>
-      <div className="hero-dots" role="tablist" aria-label="Slides">
-        {cards.map((item, i) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={i === index}
-            aria-label={`Show story ${i + 1}: ${item.title}`}
-            className="hero-dot-hit"
-            onClick={() => go(i)}
-          >
-            <span className={i === index ? "hero-dot on" : "hero-dot"}>
-              {i === index && total > 1 ? (
-                <span
-                  className="hero-dot-fill"
-                  onAnimationEnd={() => go(index + 1, 1)}
-                  style={{ animationDuration: DELAY + "ms", animationPlayState: paused ? "paused" : "running" }}
-                />
-              ) : null}
-            </span>
-          </button>
-        ))}
-      </div>
+      {total > 1 ? (
+        <div className="lh-dots">
+          {slides.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={i === index}
+              aria-label={`Show story ${i + 1}: ${item.title}`}
+              className="lh-hit"
+              onClick={() => go(i)}
+            >
+              <span className={i === index ? "lh-dot on" : "lh-dot"}>
+                {i === index ? (
+                  <span
+                    className="hero-dot-fill"
+                    onAnimationEnd={() => go(index + 1, 1)}
+                    style={{ animationDuration: DELAY + "ms", animationPlayState: paused ? "paused" : "running" }}
+                  />
+                ) : null}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

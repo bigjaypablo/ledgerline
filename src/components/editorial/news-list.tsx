@@ -6,8 +6,6 @@ import type { Card } from "@/lib/editorial/types";
 const TABS = [
   { key: "all", label: "All", href: "/archive" },
   { key: "crypto", label: "Crypto", href: "/crypto" },
-  { key: "ai", label: "AI", href: "/ai" },
-  { key: "saas", label: "SaaS", href: "/saas" },
   { key: "guides", label: "Guides", href: "/guides" },
 ] as const;
 

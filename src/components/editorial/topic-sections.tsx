@@ -5,8 +5,6 @@ import type { HomeData } from "@/lib/editorial/types";
 
 const TOPICS = [
   { key: "crypto", title: "Crypto", href: "/crypto" },
-  { key: "ai", title: "AI", href: "/ai" },
-  { key: "saas", title: "SaaS", href: "/saas" },
   { key: "guides", title: "Guides", href: "/guides" },
 ] as const;
 

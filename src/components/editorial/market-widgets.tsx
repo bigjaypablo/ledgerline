@@ -350,7 +350,7 @@ export function MarketWidgets() {
   }
 
   return (
-    <section className="sheet border-t border-ink py-4" aria-label="Market widgets">
+    <section className="sheet py-4" aria-label="Market widgets">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold tracking-widest uppercase">Market snapshot</h2>
         <button type="button" aria-expanded={open} className="min-h-9 border border-line px-3 text-xs font-semibold" onClick={() => setOpen((o) => !o)}>
