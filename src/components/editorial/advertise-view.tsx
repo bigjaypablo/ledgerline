@@ -2,25 +2,18 @@ import { useState } from "react";
 import { PublicShell } from "@/components/editorial/shell";
 import { submitContact } from "@/lib/editorial/public";
 
-const PRICE = "Contact us for pricing";
 const X_URL = "https://x.com/0xNormadOnChain";
 
 const PACKAGES = [
   {
-    id: "Sponsored listing",
-    text: "Your project in the On the radar strip on /opportunities for 30 days, labelled Sponsored.",
+    id: "Project listing",
+    price: "From $40 for 30 days",
+    text: "Your project in the Projects directory with a Sponsored label, your tags and your official link.",
   },
   {
-    id: "Featured guide",
-    text: "A fully researched guide page for your campaign, labelled Sponsored.",
-  },
-  {
-    id: "Verification check",
-    text: "We verify your campaign details and publish what we find. The fee covers the work, not the result.",
-  },
-  {
-    id: "Newsletter slot",
-    text: "One clearly marked sponsor line in a desk note.",
+    id: "Sponsored article",
+    price: "From $150 per article",
+    text: "A researched article explaining your product or ecosystem. You pay for the work and reach, not for a positive verdict.",
   },
 ] as const;
 
@@ -28,6 +21,7 @@ const RULES = [
   "Paid placement never changes a status, a risk note or a verification result.",
   "Every paid item is labelled Sponsored.",
   "We decline projects we cannot verify or that look like scams.",
+  "We do not promote presales or token sales for payment.",
   "We do not guarantee rewards, traffic or returns.",
   "Payment is taken before publishing. Refunds apply only if work has not started.",
 ];
@@ -92,7 +86,7 @@ export function AdvertiseView() {
               <li key={p.id} className="border border-line bg-card p-4">
                 <h2 className="text-lg font-semibold">{p.id}</h2>
                 <p className="mt-1 text-sm leading-6 text-muted">{p.text}</p>
-                <p className="mt-3 text-sm font-semibold">{PRICE}</p>
+                <p className="mt-3 text-sm font-semibold">{p.price}</p>
               </li>
             ))}
           </ul>
