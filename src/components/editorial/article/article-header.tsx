@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Cover } from "@/components/editorial/cards";
-import { ShareLinks } from "@/components/editorial/share-links";
+import { PreferredSource, ShareButton } from "@/components/editorial/share-links";
 import { Standfirst } from "@/components/editorial/standfirst";
 import { formatDate } from "@/lib/editorial/text";
 import type { ArticlePage } from "@/lib/editorial/types";
@@ -38,6 +38,14 @@ export function ArticleHeader({ data, canonical }: { data: ArticlePage; canonica
           )}
         </span>
         <span className="font-semibold text-ink">{data.author.name}</span>
+        {data.author.xUrl ? (
+          <>
+            <span aria-hidden> · </span>
+            <a href={data.author.xUrl} rel="noopener noreferrer" className="hover:text-accent">
+              Follow 𝕏
+            </a>
+          </>
+        ) : null}
       </p>
       <p className="mt-1 text-xs tracking-wide text-muted uppercase">
         {formatDate(article.publishedAt)}
@@ -53,13 +61,11 @@ export function ArticleHeader({ data, canonical }: { data: ArticlePage; canonica
         </p>
       )}
       <div className="act-row mt-4">
-        <ShareLinks title={article.title} url={canonical.startsWith("http") ? canonical : ""} />
-        {data.author.xUrl ? (
-          <a href={data.author.xUrl} rel="noopener noreferrer" className="act-btn">
-            Follow 𝕏
-          </a>
-        ) : null}
-        <SaveButton articleId={article.id} />
+        <div className="act-left">
+          <ShareButton title={article.title} url={canonical.startsWith("http") ? canonical : ""} />
+          <SaveButton articleId={article.id} />
+        </div>
+        <PreferredSource />
       </div>
       <figure className="mx-auto mt-6 max-w-3xl">
         <Cover card={article} eager />

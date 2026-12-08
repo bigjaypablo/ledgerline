@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Bookmark } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { saveState, toggleSave } from "@/lib/editorial/public";
@@ -26,15 +27,15 @@ export function SaveButton({ articleId }: { articleId: string }) {
   if (isPending) return null;
   if (!user) {
     return (
-      <Link to="/login" className="act-btn">
-        Save
+      <Link to="/login" className="act-link">
+        <Bookmark className="size-4" aria-hidden /> Save
       </Link>
     );
   }
   return (
     <button
       type="button"
-      className="act-btn"
+      className="act-link"
       onClick={() => {
         setNote("");
         void toggleSave({ data: { articleId } })
@@ -42,6 +43,7 @@ export function SaveButton({ articleId }: { articleId: string }) {
           .catch((err: unknown) => setNote(err instanceof Error ? err.message : "Could not save."));
       }}
     >
+      <Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden />
       {saved ? "Saved" : "Save"}
       {note ? ` · ${note}` : ""}
     </button>
